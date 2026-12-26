@@ -1,0 +1,37 @@
+{
+  "reference_url": "https://www.adidas.jp/men-clothing",
+  "allow_alternative": true,
+  "item_limit": 250,
+  "shape": {
+    "product_url": "https://example.com/item",
+    "breadcrumb": ["Men"],
+    "category": "Wear",
+    "product_name": "Long sleeve T-shirt",
+    "product_number": "CF7267",
+    "price": 3072,
+    "original_price": 4389,
+    "currency": "JPY",
+    "in_stock": true,
+    "color": "Black",
+    "available_sizes": ["M"],
+    "size_fit": "text",
+    "image_urls": ["https://example.com/image.jpg"],
+    "description_title": "text",
+    "description": "text",
+    "features": ["text"],
+    "rating": 4.4,
+    "review_count": 13,
+    "recommended_rate": "100%",
+    "fit_rating": 2.6,
+    "length_rating": 3,
+    "quality_rating": 4.5,
+    "comfort_rating": 4.2,
+    "keywords": ["text"],
+    "size_chart": [{"size_order": 1, "size": "M", "measurement": "Chest", "value": 82.5, "unit": "cm"}],
+    "special_functions": [{"function_name": "text", "function_description": "text"}],
+    "coordinated_products": [
+      {"product_name": "text", "price": 2744, "product_number": "text", "image_url": "https://example.com/image.jpg", "product_url": "https://example.com/item"}
+    ],
+    "reviews": [{"date": "2021-09-18", "rating": 5, "title": "text", "text": "text", "reviewer_id": "text"}]
+  }
+}
