@@ -1,24 +1,19 @@
-# Crawlify
+# Crawlify: Web scraping app
 
-## Quick Start
+Give it a website address and get the items on that page as an Excel or JSON file.
 
-```bash
-cp .env.example .env
-make run
-```
+## Branches
 
-For live reload:
+| Branch | What it has |
+| --- | --- |
+| [`feature/crawler`](https://github.com/Sabbir185/golang-web-crawler/tree/feature/crawler) | API and crawler, written in Go |
+| [`frontend`](https://github.com/Sabbir185/golang-web-crawler/tree/frontend) | Website, built with Next.js |
 
-```bash
-air
-```
-
-## Commands
+## Get the code
 
 ```bash
-make build   # Build binary to bin/api
-make run     # Build and run the server
-make vet     # Run go vet ./...
-make test    # Run go test -race ./...
-make clean   # Remove build artifacts
+git clone -b feature/crawler https://github.com/Sabbir185/golang-web-crawler.git crawling
+git clone -b frontend https://github.com/Sabbir185/golang-web-crawler.git crawling-web
 ```
+
+Start the API first, then the website. The README of each branch has the run commands.
