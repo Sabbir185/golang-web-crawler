@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-hanken), "Noto Sans JP", "Noto Sans Bengali", "Hiragino Sans", system-ui, sans-serif;
+  --font-mono: var(--font-mono-code), ui-monospace, monospace;
+
+  --color-ink: #1b1f24;
+  --color-body: #454c55;
+  --color-muted: #636b75;
+  --color-line: #dfe3e8;
+  --color-panel: #f6f7f9;
+  --color-strong: #c5ccd4;
+  --color-accent: #1a56c4;
+  --color-accent-dark: #15469f;
+  --color-accent-soft: #e9f0fc;
+  --color-ok: #17704a;
+  --color-ok-soft: #e7f4ed;
+  --color-warn: #8a5200;
+  --color-warn-soft: #fff4dc;
+  --color-danger: #b3261e;
+  --color-danger-soft: #fdecea;
+
+  --animate-panel: panel 160ms ease-out both;
+}
+
+@keyframes panel {
+  from {
+    opacity: 0;
+    transform: translateX(32px);
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+
+  body {
+    background: white;
+    color: var(--color-ink);
+  }
+
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--color-accent-soft);
+  }
+
+  dialog::backdrop {
+    background: #17181a59;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
