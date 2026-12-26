@@ -4,9 +4,11 @@ import (
 	"errors"
 	"io/fs"
 	"log"
+	"net/url"
 	"os"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/joho/godotenv"
 )
@@ -15,9 +17,9 @@ type App struct {
 	Name               string
 	Port               string
 	Env                string
-	CORSAllowedOrigins string
+	CORSAllowedOrigins []string
 	MaxBodySize        int64
-	MaxMultipartSize   int64
+	TrustProxy         bool
 }
 
 type Observability struct {
@@ -25,13 +27,34 @@ type Observability struct {
 	LogFormat string
 }
 
+type DB struct {
+	Url            string
+	MigrationsPath string
+}
+
+type Crawl struct {
+	MaxItemsPerJob  int
+	MaxActiveJobs   int
+	MaxJobsPerIP    int
+	MaxJobsPerDay   int
+	Concurrency     int
+	Delay           time.Duration
+	RequestTimeout  time.Duration
+	MaxPageSize     int64
+	BotName         string
+	RetentionPeriod time.Duration
+	BrowserPath     string
+	BrowserSandbox  bool
+}
+
 type Config struct {
 	App           App
+	DB            DB
+	Crawl         Crawl
 	Observability Observability
 }
 
 func LoadConfig() *Config {
-	// Containers get their variables from the environment, so a missing .env is fine.
 	if err := godotenv.Load(); err != nil && !errors.Is(err, fs.ErrNotExist) {
 		log.Fatalf("Error loading .env file: %v", err)
 	}
@@ -41,9 +64,27 @@ func LoadConfig() *Config {
 			Name:               getEnvOptional("APP_NAME", "Crawlify"),
 			Port:               getEnvOptional("PORT", "8080"),
 			Env:                getEnvOptional("ENV", "development"),
-			CORSAllowedOrigins: getEnvOptional("CORS_ALLOWED_ORIGINS", "http://localhost:3000"),
+			CORSAllowedOrigins: parseOrigins(getEnvOptional("CORS_ALLOWED_ORIGINS", "http://localhost:3000")),
 			MaxBodySize:        getEnvInt64("MAX_BODY_SIZE_MB", 4) << 20,
-			MaxMultipartSize:   getEnvInt64("MAX_MULTIPART_SIZE_MB", 20) << 20,
+			TrustProxy:         getEnvBool("TRUST_PROXY", false),
+		},
+		DB: DB{
+			Url:            getEnvRequired("DATABASE_URL"),
+			MigrationsPath: getEnvOptional("MIGRATIONS_PATH", "migrations"),
+		},
+		Crawl: Crawl{
+			MaxItemsPerJob:  getEnvInt("MAX_ITEMS_PER_JOB", 300),
+			MaxActiveJobs:   getEnvInt("MAX_ACTIVE_JOBS", 2),
+			MaxJobsPerIP:    getEnvInt("MAX_JOBS_PER_IP_PER_DAY", 5),
+			MaxJobsPerDay:   getEnvInt("MAX_JOBS_PER_DAY", 30),
+			Concurrency:     getEnvInt("CRAWL_CONCURRENCY", 3),
+			Delay:           time.Duration(getEnvInt("CRAWL_DELAY_MS", 2000)) * time.Millisecond,
+			RequestTimeout:  time.Duration(getEnvInt("CRAWL_TIMEOUT_SECONDS", 25)) * time.Second,
+			MaxPageSize:     getEnvInt64("MAX_PAGE_SIZE_MB", 10) << 20,
+			BotName:         getEnvOptional("CRAWLER_BOT_NAME", "CrawlifyBot"),
+			BrowserPath:     getEnvOptional("BROWSER_PATH", ""),
+			BrowserSandbox:  getEnvBool("BROWSER_SANDBOX", true),
+			RetentionPeriod: time.Duration(getEnvInt("JOB_RETENTION_DAYS", 7)) * 24 * time.Hour,
 		},
 		Observability: Observability{
 			LogLevel:  strings.ToLower(getEnvOptional("LOG_LEVEL", "info")),
@@ -52,7 +93,7 @@ func LoadConfig() *Config {
 	}
 
 	if cnf.App.Production() {
-		cnf.App.CORSAllowedOrigins = productionOrigins(os.Getenv("CORS_ALLOWED_ORIGINS"))
+		cnf.App.CORSAllowedOrigins = productionOrigins(parseOrigins(os.Getenv("CORS_ALLOWED_ORIGINS")))
 	}
 
 	return cnf
@@ -62,33 +103,52 @@ func (a App) Production() bool {
 	return strings.EqualFold(strings.TrimSpace(a.Env), "production")
 }
 
-func productionOrigins(list string) string {
-	if strings.TrimSpace(list) == "" {
-		log.Fatalf("CORS_ALLOWED_ORIGINS must be set in production")
-	}
-	var kept []string
+func (d DB) MigrationUrl() string {
+	_, address, _ := strings.Cut(d.Url, "://")
+	return "pgx5://" + address
+}
+
+func parseOrigins(list string) []string {
+	var origins []string
 	for _, origin := range strings.Split(list, ",") {
-		origin = strings.TrimRight(strings.TrimSpace(origin), "/")
-		switch {
-		case origin == "":
-		case strings.Contains(origin, "*"):
-			log.Fatalf("CORS_ALLOWED_ORIGINS must not contain a wildcard in production")
-		case isLocalOrigin(origin):
-			log.Printf("CORS_ALLOWED_ORIGINS: ignoring %s in production", origin)
-		default:
-			kept = append(kept, origin)
+		if origin = strings.TrimRight(strings.TrimSpace(origin), "/"); origin != "" {
+			origins = append(origins, origin)
 		}
 	}
-	if len(kept) == 0 {
+	return origins
+}
+
+func productionOrigins(origins []string) []string {
+	if len(origins) == 0 {
+		log.Fatalf("CORS_ALLOWED_ORIGINS must be set in production")
+	}
+	var public []string
+	for _, origin := range origins {
+		if strings.Contains(origin, "*") {
+			log.Fatalf("CORS_ALLOWED_ORIGINS must not contain a wildcard in production")
+		}
+		if isLocalOrigin(origin) {
+			log.Printf("CORS_ALLOWED_ORIGINS: ignoring %s in production", origin)
+			continue
+		}
+		public = append(public, origin)
+	}
+	if len(public) == 0 {
 		log.Fatalf("CORS_ALLOWED_ORIGINS has no public origin in production")
 	}
-	return strings.Join(kept, ",")
+	return public
 }
 
 func isLocalOrigin(origin string) bool {
-	host := strings.TrimPrefix(strings.TrimPrefix(origin, "https://"), "http://")
-	host, _, _ = strings.Cut(host, ":")
-	return host == "localhost" || host == "127.0.0.1" || host == "[::1]" || host == "0.0.0.0"
+	parsed, err := url.Parse(origin)
+	if err != nil {
+		return false
+	}
+	switch parsed.Hostname() {
+	case "localhost", "127.0.0.1", "::1", "0.0.0.0":
+		return true
+	}
+	return false
 }
 
 func getEnvOptional(key, fallback string) string {
@@ -96,6 +156,30 @@ func getEnvOptional(key, fallback string) string {
 		return value
 	}
 	return fallback
+}
+
+func getEnvRequired(key string) string {
+	value := os.Getenv(key)
+	if value == "" {
+		log.Fatalf("Env variable %s is required", key)
+	}
+	return value
+}
+
+func getEnvBool(key string, fallback bool) bool {
+	value := os.Getenv(key)
+	if value == "" {
+		return fallback
+	}
+	enabled, err := strconv.ParseBool(value)
+	if err != nil {
+		log.Fatalf("Env variable %s must be true or false", key)
+	}
+	return enabled
+}
+
+func getEnvInt(key string, fallback int) int {
+	return int(getEnvInt64(key, int64(fallback)))
 }
 
 func getEnvInt64(key string, fallback int64) int64 {
@@ -109,4 +193,3 @@ func getEnvInt64(key string, fallback int64) int64 {
 	}
 	return n
 }
-

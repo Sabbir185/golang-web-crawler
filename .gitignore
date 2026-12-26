@@ -2,8 +2,3 @@ bin/
 tmp/
 .env
 *.log
-GEMINI.md
-CLAUDE.md
-.agent/
-.claude
-.mcp.json

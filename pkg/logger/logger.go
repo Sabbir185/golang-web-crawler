@@ -27,4 +27,3 @@ func Setup(obs config.Observability, production bool) {
 	}
 	slog.SetDefault(slog.New(handler))
 }
-

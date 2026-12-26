@@ -4,25 +4,16 @@ import (
 	"context"
 	"net/http"
 	"strings"
-	"sync"
 
 	"github.com/google/uuid"
 )
 
-type ctxKey int
-
-const requestStateKey ctxKey = iota
+type requestIDKey struct{}
 
 const (
 	RequestIDHeader    = "X-Request-ID"
 	maxRequestIDLength = 64
 )
-
-type requestState struct {
-	id    string
-	mu    sync.Mutex
-	route string
-}
 
 func RequestId(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -31,7 +22,7 @@ func RequestId(next http.Handler) http.Handler {
 			id = uuid.NewString()
 		}
 		w.Header().Set(RequestIDHeader, id)
-		ctx := context.WithValue(r.Context(), requestStateKey, &requestState{id: id})
+		ctx := context.WithValue(r.Context(), requestIDKey{}, id)
 		next.ServeHTTP(w, r.WithContext(ctx))
 	})
 }
@@ -49,42 +40,7 @@ func validRequestID(id string) bool {
 	return true
 }
 
-func stateFrom(ctx context.Context) *requestState {
-	state, _ := ctx.Value(requestStateKey).(*requestState)
-	return state
-}
-
 func RequestIdFromContext(ctx context.Context) string {
-	if state := stateFrom(ctx); state != nil {
-		return state.id
-	}
-	return ""
+	id, _ := ctx.Value(requestIDKey{}).(string)
+	return id
 }
-
-func RouteFromContext(ctx context.Context) string {
-	if state := stateFrom(ctx); state != nil {
-		state.mu.Lock()
-		defer state.mu.Unlock()
-		return state.route
-	}
-	return ""
-}
-
-func TrackRoute(mux *http.ServeMux) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if state := stateFrom(r.Context()); state != nil {
-			route := ""
-			if _, pattern := mux.Handler(r); pattern != "" {
-				if _, path, found := strings.Cut(pattern, " "); found {
-					pattern = path
-				}
-				route = pattern
-			}
-			state.mu.Lock()
-			state.route = route
-			state.mu.Unlock()
-		}
-		mux.ServeHTTP(w, r)
-	})
-}
-

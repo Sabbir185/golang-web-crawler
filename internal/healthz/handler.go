@@ -9,4 +9,3 @@ import (
 func Healthz(w http.ResponseWriter, r *http.Request) {
 	httpx.SendSuccess(w, http.StatusOK, httpx.CodeDataFetch, "Service is healthy")
 }
-

@@ -15,10 +15,17 @@ const (
 type Code string
 
 const (
-	CodeDataFetch     Code = "data_fetched"
-	CodeInternalError Code = "internal_server_error"
-	CodeNotFound      Code = "not_found"
-	CodeFileTooLarge  Code = "file_too_large"
+	CodeDataFetch       Code = "data_fetched"
+	CodeDataCreated     Code = "data_created"
+	CodeDataUpdated     Code = "data_updated"
+	CodeInvalidRequest  Code = "invalid_request"
+	CodeValidationError Code = "validation_error"
+	CodeInternalError   Code = "internal_server_error"
+	CodeNotFound        Code = "not_found"
+	CodeConflict        Code = "conflict"
+	CodeRateLimited     Code = "rate_limited"
+	CodeLimitExceeded   Code = "limit_exceeded"
+	CodeFileTooLarge    Code = "file_too_large"
 )
 
 type JsonResponse struct {
@@ -56,4 +63,3 @@ func SendError(w http.ResponseWriter, statusCode int, code Code, message string,
 		Error:   err,
 	})
 }
-
