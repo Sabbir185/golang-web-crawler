@@ -13,7 +13,12 @@
       "name": "adidas Rakuten store - Men's wear",
       "url": "https://item.rakuten.co.jp/adidas/c/0000024316/",
       "fields": {
-        "breadcrumb": { "selector": "td.sdtext:has(a:nth-child(2):contains(メンズ)) > a" }
+        "breadcrumb": { "selector": "td.sdtext:has(a:nth-child(2):contains(メンズ)) > a" },
+        "category": {
+          "selector": "td.sdtext > a:nth-child(2):contains(メンズ), .item_desc .attribute",
+          "pattern": "(?:^|Sports：)([^\\s：]+)(?:\\s|$)",
+          "join": " "
+        }
       }
     },
     {
@@ -22,7 +27,12 @@
       "name": "adidas Rakuten store - Men",
       "url": "https://item.rakuten.co.jp/adidas/c/0000024207/",
       "fields": {
-        "breadcrumb": { "selector": "td.sdtext:has(a:nth-child(2):contains(メンズ)) > a" }
+        "breadcrumb": { "selector": "td.sdtext:has(a:nth-child(2):contains(メンズ)) > a" },
+        "category": {
+          "selector": "td.sdtext > a:nth-child(2):contains(メンズ), .item_desc .attribute",
+          "pattern": "(?:^|Sports：)([^\\s：]+)(?:\\s|$)",
+          "join": " "
+        }
       }
     },
     {
@@ -36,9 +46,24 @@
     "brand": { "selector": ".item_desc .attribute", "pattern": "Brand：(\\S+)" },
     "product_number": { "selector": "#item-desc .feature_list li", "pattern": "商品番号：(\\S+)" },
     "breadcrumb": { "selector": "tr:nth-child(1) > td.sdtext > a" },
+    "category": {
+      "selector": "tr:nth-child(1) > td.sdtext > a:nth-child(2), .item_desc .attribute",
+      "pattern": "(?:^|Sports：)([^\\s：]+)(?:\\s|$)",
+      "join": " "
+    },
+    "sizes": {
+      "selector": "#item-page-app-data",
+      "stock": {
+        "names": "api.data.itemInfoSku.variantSelectors.1.values.value",
+        "variant_names": "api.data.itemInfoSku.sku.selectorValues.1",
+        "variant_ids": "api.data.itemInfoSku.sku.variantId",
+        "stock_ids": "api.data.itemInfoSku.purchaseInfo.variantMappedInventories.sku",
+        "quantities": "api.data.itemInfoSku.purchaseInfo.variantMappedInventories.quantity"
+      }
+    },
     "tagline": { "selector": "#item-desc .details" },
     "description": { "selector": "#item-desc .itemFeature" },
-    "features": { "selector": "#item-desc .feature_list li", "pattern": "^([^：]+)$" },
+    "features": { "selector": "#item-desc .feature_list li" },
     "images": { "selector": "#item-desc .item-img img", "attr": "src" },
     "keywords": {
       "selector": "meta[name=keywords]",
