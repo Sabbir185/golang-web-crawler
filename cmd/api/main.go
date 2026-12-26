@@ -11,8 +11,13 @@ import (
 	"time"
 
 	"github.com/Sabbir185/crawling/config"
+	"github.com/Sabbir185/crawling/infra/db"
 	"github.com/Sabbir185/crawling/internal"
+	"github.com/Sabbir185/crawling/internal/crawler"
+	"github.com/Sabbir185/crawling/internal/job"
 	"github.com/Sabbir185/crawling/internal/middleware"
+	"github.com/Sabbir185/crawling/internal/source"
+	"github.com/Sabbir185/crawling/internal/worker"
 	"github.com/Sabbir185/crawling/pkg/logger"
 )
 
@@ -29,11 +34,36 @@ func main() {
 	cnf := config.LoadConfig()
 	logger.Setup(cnf.Observability, cnf.App.Production())
 
-	deps := &internal.Dependencies{
-		Cnf: cnf,
+	database, err := db.Connect(cnf.DB.Url)
+	if err != nil {
+		slog.Error("database connection failed", "error", err)
+		os.Exit(1)
+	}
+	defer database.Close()
+
+	sources, err := source.NewCatalog()
+	if err != nil {
+		slog.Error("site files could not be read", "error", err)
+		os.Exit(1)
 	}
 
-	mux := internal.RegisterRoutes(deps)
+	workerCtx, stopWorker := context.WithCancel(context.Background())
+	workerDone := make(chan struct{})
+	jobWorker := worker.New(
+		job.NewQueue(database),
+		sources,
+		crawler.NewClient(cnf.Crawl),
+		cnf.Crawl,
+	)
+	go func() {
+		defer close(workerDone)
+		jobWorker.Run(workerCtx)
+	}()
+
+	mux := internal.RegisterRoutes(job.Deps{
+		Service:    job.NewService(job.NewRepository(database), cnf.Crawl, sources.Domains()),
+		TrustProxy: cnf.App.TrustProxy,
+	})
 
 	server := &http.Server{
 		Addr:              ":" + cnf.App.Port,
@@ -68,7 +98,9 @@ func main() {
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), shutdownTimeout)
 	defer cancel()
 	if err := server.Shutdown(shutdownCtx); err != nil {
-		slog.Error("server forced to shut down", "error", err.Error())
+		slog.Error("server forced to shut down", "error", err)
 	}
+	stopWorker()
+	<-workerDone
 	slog.Info("server exited properly")
 }
