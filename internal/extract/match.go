@@ -63,6 +63,9 @@ func (d *Document) fill(record shape.Record, field shape.Field, parent, prefix s
 func (d *Document) search(field shape.Field, parent string) any {
 	for _, name := range searchNames(field.Name, parent) {
 		for _, found := range d.byName(name) {
+			if _, none := found.(soldOut); none {
+				return nil
+			}
 			if value := d.convert(found, field); value != nil {
 				return value
 			}

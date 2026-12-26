@@ -2,6 +2,7 @@ package extract
 
 import (
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/PuerkitoBio/goquery"
@@ -17,6 +18,9 @@ func evaluate(scope *goquery.Selection, rule entity.Rule) any {
 	}
 	nodes := scope.FindMatcher(matcher)
 
+	if rule.Stock != nil {
+		return readStock(nodes.First(), *rule.Stock)
+	}
 	if len(rule.Fields) > 0 {
 		return evaluateObjects(nodes, rule.Fields)
 	}
@@ -26,6 +30,9 @@ func evaluate(scope *goquery.Selection, rule entity.Rule) any {
 			values = append(values, splitText(text, rule.Split)...)
 		}
 	})
+	if rule.Join != "" {
+		return joinTexts(values, rule.Join)
+	}
 	return single(values)
 }
 
@@ -86,6 +93,19 @@ func splitText(text, separator string) []any {
 		}
 	}
 	return parts
+}
+
+func joinTexts(values []any, separator string) any {
+	var texts []string
+	for _, value := range values {
+		if text := toText(value); !slices.Contains(texts, text) {
+			texts = append(texts, text)
+		}
+	}
+	if len(texts) == 0 {
+		return nil
+	}
+	return strings.Join(texts, separator)
 }
 
 func single(values []any) any {
