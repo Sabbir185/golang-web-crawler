@@ -2,8 +2,9 @@
 
 Go backend service that crawls men's wear product pages (target: 200–300 products) and exports the data to Excel (`.xlsx`) or JSON.
 
+- **Frontend Demo:** [https://crawlify-web.vercel.app](https://crawlify-web.vercel.app)
+- **Backend API:** [https://crawlify.gpiconnect.com](https://crawlify.gpiconnect.com)
 - **Exported Data:** [`products.xlsx`](./products.xlsx) (250 products)
-- **Frontend Demo:** [`https://YOUR-FRONTEND-DEMO-URL`](https://YOUR-FRONTEND-DEMO-URL) *(replace after deployment)*
 
 ## Branches
 
