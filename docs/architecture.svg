@@ -1,0 +1,190 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 700" width="1280" height="700" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#374151"/>
+    </marker>
+    <marker id="arrAmb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#B45309"/>
+    </marker>
+    <marker id="arrGrn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#15803D"/>
+    </marker>
+    <marker id="arrSlate" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#64748B"/>
+    </marker>
+  </defs>
+
+  <!-- Plain white background -->
+  <rect width="1280" height="700" fill="#FFFFFF"/>
+
+  <!-- Simple human-style title -->
+  <text x="48" y="48" font-size="22" font-weight="700" fill="#111827">Crawlify Backend Architecture</text>
+  <line x1="48" y1="64" x2="1232" y2="64" stroke="#E5E7EB" stroke-width="1.2"/>
+
+  <!-- ============ LEFT: CLIENT / VIEWER (Secondary) ============ -->
+  <text x="128" y="106" text-anchor="middle" font-size="11" font-weight="600" fill="#6B7280" letter-spacing="0.8">VIEW / CLIENT</text>
+
+  <rect x="48" y="160" width="160" height="84" rx="6" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="1.3"/>
+  <text x="128" y="190" text-anchor="middle" font-size="13.5" font-weight="600" fill="#111827">Frontend UI</text>
+  <text x="128" y="210" text-anchor="middle" font-size="11.5" fill="#6B7280">Progress view &amp; download</text>
+  <text x="128" y="227" text-anchor="middle" font-size="10.5" fill="#9CA3AF">(API client only)</text>
+
+  <rect x="48" y="274" width="160" height="66" rx="6" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="1.3"/>
+  <text x="128" y="303" text-anchor="middle" font-size="13.5" font-weight="600" fill="#111827">curl / Script</text>
+  <text x="128" y="322" text-anchor="middle" font-size="11" fill="#6B7280" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">mens-wear.json</text>
+
+  <!-- Client arrows into Backend HTTP API -->
+  <path d="M 208 202 L 240 202 L 240 250 L 270 250" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#arrSlate)"/>
+  <path d="M 208 307 L 240 307 L 240 264 L 270 264" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#arrSlate)"/>
+  <text x="238" y="192" text-anchor="middle" font-size="10" fill="#4B5563" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">REST</text>
+
+  <!-- ============ CENTER: GO BACKEND (Main Hero) ============ -->
+  <rect x="272" y="92" width="728" height="414" rx="8" fill="#F9FAFB" stroke="#1F2937" stroke-width="1.8"/>
+  <rect x="292" y="80" width="196" height="24" rx="4" fill="#111827"/>
+  <text x="390" y="96" text-anchor="middle" font-size="11.5" font-weight="600" fill="#FFFFFF">Go Backend  (cmd/api)</text>
+
+  <!-- Step 0: HTTP API layer inside backend -->
+  <rect x="298" y="138" width="150" height="224" rx="6" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.4"/>
+  <text x="373" y="166" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1E3A8A">HTTP API</text>
+  <text x="373" y="184" text-anchor="middle" font-size="11" fill="#1D4ED8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">localhost:8080</text>
+  <line x1="316" y1="198" x2="430" y2="198" stroke="#BFDBFE" stroke-width="1"/>
+
+  <g font-size="10.5" fill="#1E3A8A" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+    <text x="309" y="224">POST /api/v1/jobs</text>
+    <text x="309" y="248">GET  /api/v1/jobs/{id}</text>
+    <text x="309" y="272">GET  /.../records</text>
+    <text x="309" y="296">GET  /.../export</text>
+    <text x="309" y="320">POST /.../cancel</text>
+    <text x="309" y="344">GET  /healthz</text>
+  </g>
+
+  <!-- Worker Pipeline Container inside Backend -->
+  <rect x="490" y="122" width="486" height="360" rx="6" fill="#FFFFFF" stroke="#6B7280" stroke-width="1.2" stroke-dasharray="5 3"/>
+  <text x="506" y="142" font-size="10.5" font-weight="700" fill="#4B5563" letter-spacing="0.6">WORKER PIPELINE  (internal/worker)</text>
+
+  <!-- Arrow API -> Step 1 -->
+  <line x1="448" y1="192" x2="512" y2="192" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="469" y="183" text-anchor="middle" font-size="10" fill="#374151">run</text>
+
+  <!-- 1. Source Check -->
+  <rect x="514" y="160" width="210" height="62" rx="6" fill="#FFFFFF" stroke="#374151" stroke-width="1.4"/>
+  <text x="530" y="184" font-size="13" font-weight="700" fill="#111827">1. Source Check</text>
+  <text x="530" y="204" font-size="11" fill="#4B5563" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">choosing.go</text>
+
+  <!-- Fallback arrow + adidas Rakuten box -->
+  <line x1="724" y1="191" x2="770" y2="191" stroke="#B45309" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrAmb)"/>
+  <text x="747" y="182" text-anchor="middle" font-size="9.5" font-weight="700" fill="#B45309">403</text>
+
+  <rect x="772" y="160" width="184" height="62" rx="6" fill="#FFFBEB" stroke="#B45309" stroke-width="1.3"/>
+  <text x="864" y="183" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400E">adidas Rakuten</text>
+  <text x="864" y="200" text-anchor="middle" font-size="10.5" fill="#78350F">Official store fallback</text>
+  <text x="864" y="214" text-anchor="middle" font-size="9.5" fill="#92400E" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">adidas-rakuten.json</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="619" y1="222" x2="619" y2="250" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- 2. Discover & Fetch -->
+  <rect x="514" y="252" width="442" height="106" rx="6" fill="#FFFFFF" stroke="#374151" stroke-width="1.4"/>
+  <text x="530" y="275" font-size="13" font-weight="700" fill="#111827">2. Discover URLs &amp; Fetch Pages</text>
+  <text x="940" y="275" text-anchor="end" font-size="10.5" fill="#6B7280" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">batch 12 · max 60 list pages</text>
+
+  <!-- Sub-boxes: HTTP vs Chrome -->
+  <rect x="530" y="290" width="188" height="54" rx="5" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="1.2"/>
+  <text x="624" y="313" text-anchor="middle" font-size="12" font-weight="600" fill="#111827">HTTP Client</text>
+  <text x="624" y="331" text-anchor="middle" font-size="10.5" fill="#4B5563">robots.txt + host pacing</text>
+
+  <line x1="718" y1="317" x2="754" y2="317" stroke="#6B7280" stroke-width="1.3" stroke-dasharray="3 3" marker-end="url(#arrSlate)"/>
+  <text x="736" y="310" text-anchor="middle" font-size="9.5" fill="#6B7280">JS</text>
+
+  <rect x="756" y="290" width="184" height="54" rx="5" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="1.2"/>
+  <text x="848" y="313" text-anchor="middle" font-size="12" font-weight="600" fill="#111827">Headless Chrome</text>
+  <text x="848" y="331" text-anchor="middle" font-size="10.5" fill="#4B5563">chromedp fallback</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="735" y1="358" x2="735" y2="388" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- 3. Extract & Validate -->
+  <rect x="514" y="390" width="248" height="72" rx="6" fill="#FFFFFF" stroke="#374151" stroke-width="1.4"/>
+  <text x="530" y="415" font-size="13" font-weight="700" fill="#111827">3. Extract &amp; Validate</text>
+  <text x="530" y="434" font-size="10.5" fill="#4B5563">Product info, ordered size chart,</text>
+  <text x="530" y="449" font-size="10.5" fill="#4B5563">reviews, comma-joined keywords</text>
+
+  <!-- Arrow 3 -> 4 (Export) -->
+  <line x1="762" y1="426" x2="796" y2="426" stroke="#15803D" stroke-width="1.5" marker-end="url(#arrGrn)"/>
+
+  <!-- 4. Exporter -->
+  <rect x="798" y="390" width="158" height="72" rx="6" fill="#F0FDF4" stroke="#15803D" stroke-width="1.4"/>
+  <text x="877" y="416" text-anchor="middle" font-size="13" font-weight="700" fill="#14532D">4. Exporter</text>
+  <text x="877" y="435" text-anchor="middle" font-size="11" fill="#166534" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">excelize / JSON</text>
+  <text x="877" y="451" text-anchor="middle" font-size="10" fill="#166534">internal/export</text>
+
+  <!-- ============ BOTTOM: POSTGRESQL (Supporting Storage) ============ -->
+  <g transform="translate(466, 558)">
+    <rect width="340" height="84" rx="6" fill="#FFFFFF" stroke="#475569" stroke-width="1.4"/>
+    <!-- Simple DB icon -->
+    <g transform="translate(18, 22)">
+      <ellipse cx="14" cy="7" rx="12" ry="5" fill="#F1F5F9" stroke="#334155" stroke-width="1.5"/>
+      <path d="M2 7v22c0 2.8 5.4 5 12 5s12-2.2 12-5V7" fill="#F1F5F9" stroke="#334155" stroke-width="1.5"/>
+      <path d="M2 18c0 2.8 5.4 5 12 5s12-2.2 12-5" fill="none" stroke="#334155" stroke-width="1.5"/>
+    </g>
+    <text x="58" y="36" font-size="14" font-weight="700" fill="#111827">PostgreSQL 18</text>
+    <text x="58" y="55" font-size="11.5" fill="#4B5563">Queue &amp; storage: jobs, items, sources</text>
+    <text x="58" y="71" font-size="10" fill="#6B7280" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">pgx/v5 · migrations/</text>
+  </g>
+
+  <!-- Vertical connections Backend <-> PostgreSQL -->
+  <line x1="373" y1="362" x2="373" y2="600" stroke="#64748B" stroke-width="1.3"/>
+  <line x1="373" y1="600" x2="464" y2="600" stroke="#64748B" stroke-width="1.3" marker-end="url(#arrSlate)"/>
+  <text x="414" y="592" text-anchor="middle" font-size="10" fill="#475569">enqueue</text>
+
+  <line x1="636" y1="482" x2="636" y2="556" stroke="#475569" stroke-width="1.4" marker-start="url(#arrSlate)" marker-end="url(#arrSlate)"/>
+  <text x="646" y="534" font-size="10" fill="#475569">claim &amp; save records</text>
+
+  <!-- ============ RIGHT: OUTPUT ============ -->
+  <text x="1142" y="106" text-anchor="middle" font-size="11" font-weight="600" fill="#6B7280" letter-spacing="0.8">OUTPUT</text>
+
+  <!-- Arrow Exporter -> products.xlsx -->
+  <line x1="956" y1="426" x2="1050" y2="426" stroke="#15803D" stroke-width="1.8" marker-end="url(#arrGrn)"/>
+  <text x="1028" y="416" text-anchor="middle" font-size="10" font-weight="600" fill="#15803D">xlsx</text>
+
+  <!-- products.xlsx box -->
+  <rect x="1052" y="302" width="180" height="204" rx="6" fill="#F0FDF4" stroke="#15803D" stroke-width="1.6"/>
+  <text x="1142" y="332" text-anchor="middle" font-size="15" font-weight="700" fill="#14532D">products.xlsx</text>
+  <text x="1142" y="350" text-anchor="middle" font-size="11" fill="#166534">250 products</text>
+  <line x1="1070" y1="364" x2="1214" y2="364" stroke="#BBF7D0" stroke-width="1"/>
+
+  <g font-size="11.5" fill="#14532D" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+    <text x="1072" y="388">Items</text>
+    <text x="1212" y="388" text-anchor="end" font-weight="600">250</text>
+    <text x="1072" y="412">size_chart</text>
+    <text x="1212" y="412" text-anchor="end" font-weight="600">6,839</text>
+    <text x="1072" y="436">reviews</text>
+    <text x="1212" y="436" text-anchor="end" font-weight="600">18</text>
+    <text x="1072" y="460">Sources</text>
+    <text x="1212" y="460" text-anchor="end" font-weight="600">1</text>
+    <text x="1072" y="484">Report</text>
+    <text x="1212" y="484" text-anchor="end" font-weight="600">33</text>
+  </g>
+
+  <!-- Simple note box above Output -->
+  <rect x="1052" y="160" width="180" height="92" rx="6" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1.2"/>
+  <text x="1068" y="184" font-size="10.5" font-weight="700" fill="#92400E">TARGET SITE NOTE</text>
+  <text x="1068" y="204" font-size="11" fill="#374151">adidas.jp returns 403</text>
+  <text x="1068" y="220" font-size="11" fill="#374151">to crawlers. Data comes</text>
+  <text x="1068" y="236" font-size="11" fill="#374151">from adidas Rakuten.</text>
+
+  <!-- Minimal bottom legend -->
+  <g transform="translate(48, 676)" font-size="11" fill="#6B7280">
+    <line x1="0" y1="-4" x2="22" y2="-4" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+    <text x="29" y="0">Main backend flow</text>
+
+    <line x1="158" y1="-4" x2="180" y2="-4" stroke="#B45309" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrAmb)"/>
+    <text x="187" y="0">HTTP 403 fallback</text>
+
+    <line x1="316" y1="-4" x2="338" y2="-4" stroke="#64748B" stroke-width="1.4" stroke-dasharray="3 3" marker-end="url(#arrSlate)"/>
+    <text x="345" y="0">JS render fallback</text>
+
+    <line x1="478" y1="-4" x2="500" y2="-4" stroke="#15803D" stroke-width="1.6" marker-end="url(#arrGrn)"/>
+    <text x="507" y="0">Excel export</text>
+  </g>
+</svg>
