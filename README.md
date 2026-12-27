@@ -1,4 +1,4 @@
-# Crawlify
+# Crawlify: Web scraping app
 
 Backend service written in Go that crawls men's wear product pages (target: 200–300 products) and exports the collected data to Excel (`.xlsx`) or JSON.
 
