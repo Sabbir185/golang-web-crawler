@@ -12,11 +12,6 @@ Go backend service that crawls men's wear product pages (target: 200–300 produ
 | [`main`](https://github.com/Sabbir185/golang-web-crawler/tree/main) | Final Go API, crawler, and `products.xlsx` |
 | [`frontend`](https://github.com/Sabbir185/golang-web-crawler/tree/frontend) | Next.js website to view progress and download exports (`http://localhost:3001`) |
 
-```bash
-git clone https://github.com/Sabbir185/golang-web-crawler.git crawling
-git clone -b frontend https://github.com/Sabbir185/golang-web-crawler.git crawling-web
-```
-
 Start the API first, then the website. See the `frontend` branch README for its run commands.
 
 ## Architecture
