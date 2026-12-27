@@ -17,7 +17,7 @@ Start the API first, then the website. See the `frontend` branch README for its 
 
 ## Architecture
 
-![Crawlify Backend Architecture](./docs/architecture.png)
+![Crawlify Backend Architecture](./architecture.png)
 
 ## Data Source Note
 
